@@ -1,0 +1,66 @@
+:root{
+  --primary:#26969a;
+  --primary-dark:#992038;
+  --muted:#6b7280;
+  --bg:#2165ed;
+  --card:#ffffff;
+  --accent:#eef6ff;
+  --shadow:0 6px 18px rgba(12,40,80,0.08);
+  --radius:12px;
+  --sidebar:#0c3a5f;
+}
+*{box-sizing:border-box}
+body{margin:0;
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:#172031;}
+.center-wrap{min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;}
+.auth-card{width:100%;
+    max-width:420px;
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:26px;}
+.auth-title{text-align:center;
+    margin:0 0 10px;
+    color:var(--primary-dark);
+    font-size:22px;
+    font-weight:600;}
+.muted{color:var(--muted);font-size:13px}
+.toggle-row{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:14px;
+    gap:10px;}
+.toggle-row button{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #e6eefc;background:transparent;cursor:pointer;font-weight:600;color:var(--muted);}
+.toggle-row button.active{background:linear-gradient(180deg,var(--accent),#dff0ff);color:var(--primary-dark);}
+form.field-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d9e6f6;background:#fbfeff;font-size:14px;color:#16304a;}
+.btn-primary{width:100%;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 6px 12px rgba(10,111,191,0.12);margin-top:6px;}
+.error{color:#102ec6;font-weight:600;margin-top:6px;}
+.success{color:#0a8a3b;font-weight:600;margin-top:6px;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:260px;background:var(--sidebar);color:#fff;padding:22px;display:flex;flex-direction:column;gap:18px;}
+.nav-links button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:transparent;color:#fff;border:none;cursor:pointer;font-weight:600;}
+.nav-links button.active{background:rgba(255,255,255,0.06);}
+.content{flex:1;padding:28px;background:#f7f9fc;}
+.card{background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow);}
+.hidden{display:none !important;}
+
+#presList .card {
+  display: inline-block;
+  margin: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f5f7fb;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  text-align: center;
+}
+#presList img {
+  border-radius: 8px;
+}

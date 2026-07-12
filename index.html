@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CureCrypt — Digital Prescription Manager</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- AUTH VIEW -->
+<div id="authView" class="center-wrap">
+  <div class="auth-card">
+    <h3 class="auth-title">CureCrypt</h3>
+    <p style="text-align:center" class="muted">Securely store and manage prescriptions</p>
+
+    <div class="toggle-row">
+      <button id="btnLoginTab" class="active">Login</button>
+      <button id="btnRegisterTab">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="field-grid">
+      <label>User ID</label>
+      <input id="loginUser" type="text" required>
+      <label>Password</label>
+      <input id="loginPass" type="password" required>
+      <button class="btn-primary" type="submit">Login</button>
+      <div id="loginMsg"></div>
+    </form>
+
+     <!-- REGISTER FORM -->
+    <form id="registerForm" class="field-grid hidden">
+      <label>Full Name</label>
+      <input id="regFullName" type="text" required>
+      <label>Username</label>
+      <input id="regUser" type="text" required>
+      <label>Email</label>
+      <input id="regEmail" type="email" required>
+      <label>Password</label>
+      <input id="regPass" type="password" required>
+      <label>Confirm Password</label>
+      <input id="regPass2" type="password" required>
+      <label>Age</label>
+      <input id="regAge" type="number">
+      <label>Gender</label>
+      <select id="regGender">
+        <option value="">Select</option><option>Male</option><option>Female</option><option>Other</option>
+      </select>
+      <label>Date of Birth</label>
+      <input id="regDob" type="date">
+      <label>Mobile</label>
+      <input id="regMobile" type="text">
+      <button class="btn-primary" type="submit">Register</button>
+      <div id="registerMsg"></div>
+    </form>
+  </div>
+</div>
+
+<div id="appView" class="app hidden">
+  <div class="sidebar">
+    <div class="nav-links">
+      <button id="navProfile" class="active">Profile</button>
+      <button id="navUpload">Upload Prescription</button>
+      <button id="navPrescriptions">My Prescriptions</button>
+      <button id="navLogout">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="pageProfile">
+      <div class="card">
+        <h3>Profile Details</h3>
+        <p><strong>Name:</strong> <span id="pfName"></span></p>
+        <p><strong>Email:</strong> <span id="pfEmail"></span></p>
+        <p><strong>Mobile:</strong> <span id="pfMobile"></span></p>
+         <p><strong>DOB:</strong> <span id="pfDOB"></span></p>
+      </div>
+    </div>
+
+    <div id="pageUpload" class="hidden">
+      <div class="card">
+        <h3>Upload Prescription</h3>
+        <input type="file" id="presUpload" accept="image/*">
+        <input type="text" id="presNote" placeholder="Note (optional)">
+        <button class="btn-primary" id="btnUploadPres">Upload</button>
+        <div id="uploadMsg"></div>
+      </div>
+    </div>
+
+    <div id="pagePrescriptions" class="hidden">
+      <h3>My Prescriptions</h3>
+      <div id="presList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://localhost:5000/api';
+let currentUser = null;
+
+document.getElementById('btnLoginTab').onclick = ()=>{
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('registerForm').classList.add('hidden');
+};
+document.getElementById('btnRegisterTab').onclick = ()=>{
+  document.getElementById('registerForm').classList.remove('hidden');
+  document.getElementById('loginForm').classList.add('hidden');
+};
+
+document.getElementById('registerForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const pass = regPass.value, pass2 = regPass2.value;
+  if(pass!==pass2){ registerMsg.innerText = "Passwords do not match"; return; }
+  const userData = {
+    fullName: regFullName.value,
+    user: regUser.value,
+    email: regEmail.value,
+    pass, age: regAge.value, gender: regGender.value,
+    dob: regDob.value, mobile: regMobile.value
+  };
+  try{
+    const res = await fetch(`${API_BASE}/register`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(userData)
+    });
+    const data = await res.json();
+    if(res.ok){
+      registerMsg.innerText = "Registration successful! Please login.";
+      document.getElementById('btnLoginTab').click();
+    } else registerMsg.innerText = data.error;
+  }catch(err){ registerMsg.innerText = "Server error."; }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const creds = { user: loginUser.value, pass: loginPass.value };
+  try{
+    const res = await fetch(`${API_BASE}/login`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(creds)
+    });
+    const data = await res.json();
+    if(res.ok){
+      currentUser = data.user;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      showProfile();
+      loadPrescriptions();
+    } else loginMsg.innerText = data.error;
+  }catch(err){ loginMsg.innerText = "Server error."; }
+});
+
+function showProfile(){
+  pfName.innerText = currentUser.fullName;
+  pfEmail.innerText = currentUser.email;
+  pfMobile.innerText = currentUser.mobile 
+   pfDOB.innerText = currentUser.DOB|| '';
+}
+
+btnUploadPres.onclick = async ()=>{
+  const file = presUpload.files[0];
+  if(!file){ uploadMsg.innerText="Select file first."; return; }
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('note', presNote.value);
+  formData.append('userId', currentUser.id);
+  try{
+    const res = await fetch(`${API_BASE}/upload`,{ method:'POST', body:formData });
+    const data = await res.json();
+    if(res.ok){ uploadMsg.innerText="Uploaded!"; loadPrescriptions(); }
+    else uploadMsg.innerText=data.error;
+  }catch(err){ uploadMsg.innerText="Server error."; }
+};
+
+async function loadPrescriptions() {
+  try {
+    const res = await fetch(`${API_BASE}/prescriptions/${currentUser.id}`);
+    const data = await res.json();
+    const list = document.getElementById('presList');
+    list.innerHTML = '';
+
+    data.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <img src="${p.image_url}" width="200" style="margin-bottom:8px"><br>
+        <b>Note:</b> ${p.note || 'No note'}<br>
+        <small>Uploaded: ${new Date(p.date).toLocaleString()}</small>
+      `;
+      list.appendChild(div);
+    });
+  } catch (err) {
+    console.error('Error loading prescriptions:', err);
+  }
+}
+
+// Navigation
+function showPage(page){
+  pageProfile.classList.add('hidden');
+  pageUpload.classList.add('hidden');
+  pagePrescriptions.classList.add('hidden');
+  page.classList.remove('hidden');
+}
+navProfile.onclick = ()=>showPage(pageProfile);
+navUpload.onclick = ()=>showPage(pageUpload);
+navPrescriptions.onclick = ()=>showPage(pagePrescriptions);
+navLogout.onclick = ()=>{ location.reload(); };
+</script>
+</body>
+</html>
